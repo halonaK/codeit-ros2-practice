@@ -12,6 +12,7 @@
   <depend>geometry_msgs</depend>
   <depend>turtlesim</depend>
   <depend>std_srvs</depend>
+  <depend>carrier_interfaces</depend>
 
   <export>
     <build_type>ament_python</build_type>

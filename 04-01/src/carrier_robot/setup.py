@@ -22,6 +22,10 @@ setup(
             'cargo_sub = carrier_robot.cargo_sub:main',
             'weight_pub = carrier_robot.weight_pub:main',
             'weight_sub = carrier_robot.weight_sub:main',
+            'move_count = carrier_robot.move_count:main',
+            'pose_reader = carrier_robot.pose_reader:main',
+            'ready_check = carrier_robot.ready_check:main',
+            'carrier = carrier_robot.carrier:main',
         ],
     },
 )
