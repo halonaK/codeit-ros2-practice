@@ -1,0 +1,27 @@
+from setuptools import find_packages, setup
+
+package_name = 'carrier_robot'
+
+setup(
+    name=package_name,
+    version='0.0.0',
+    packages=find_packages(exclude=['test']),
+    data_files=[
+        ('share/ament_index/resource_index/packages', ['resource/' + package_name]),
+        ('share/' + package_name, ['package.xml']),
+    ],
+    install_requires=['setuptools'],
+    zip_safe=True,
+    maintainer='halona',
+    maintainer_email='halona@example.com',
+    description='turtlesim 운반 로봇 실습',
+    license='Apache-2.0',
+    entry_points={
+        'console_scripts': [
+            'cargo_pub = carrier_robot.cargo_pub:main',
+            'cargo_sub = carrier_robot.cargo_sub:main',
+            'weight_pub = carrier_robot.weight_pub:main',
+            'weight_sub = carrier_robot.weight_sub:main',
+        ],
+    },
+)
