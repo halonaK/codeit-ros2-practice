@@ -1,0 +1,92 @@
+<?xml version="1.0"?>
+<robot name="mini_arm" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- 치수 (m) -->
+  <xacro:property name="H" value="0.05"/>
+  <xacro:property name="L1" value="0.20"/>   <!-- ① -->
+  <xacro:property name="L2" value="0.15"/>   <!-- ① -->
+
+  <!-- 팔 링크: x 방향으로 뻗은 원기둥 -->
+  <xacro:macro name="arm_link" params="name length radius color rgba">
+    <link name="${name}">
+      <visual>
+        <origin xyz="${length/2} 0 0" rpy="0 ${pi/2} 0"/>
+        <geometry>
+          <cylinder radius="${radius}" length="${length}"/>
+        </geometry>
+        <material name="${color}">
+          <color rgba="${rgba}"/>
+        </material>
+      </visual>
+    </link>
+  </xacro:macro>
+
+  <link name="world"/>
+
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 ${H/2}" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.12 0.12 ${H}"/>
+      </geometry>
+      <material name="slate">
+        <color rgba="0.3 0.3 0.35 1"/>
+      </material>
+    </visual>
+  </link>
+
+  <joint name="world_fixed" type="fixed">
+    <parent link="world"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <link name="turret">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.035" length="0.02"/>
+      </geometry>
+      <material name="violet">
+        <color rgba="0.6 0.4 0.9 1"/>
+      </material>
+    </visual>
+  </link>
+
+  <joint name="base_yaw" type="revolute">
+    <parent link="base_link"/>
+    <child link="turret"/>
+    <origin xyz="0 0 ${H}" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>     <!-- ② -->
+    <limit lower="-3.14" upper="3.14" effort="10" velocity="1"/>
+  </joint>
+
+  <xacro:arm_link name="link1" length="${L1}" radius="0.02" color="orange" rgba="1 0.5 0 1"/>
+
+  <joint name="shoulder" type="revolute">
+    <parent link="turret"/>
+    <child link="link1"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-1.57" upper="1.57" effort="10" velocity="1"/>
+  </joint>
+
+  <xacro:arm_link name="link2" length="${L2}" radius="0.015" color="sky" rgba="0.2 0.6 1 1"/>
+
+  <joint name="elbow" type="revolute">
+    <parent link="link1"/>
+    <child link="link2"/>
+    <origin xyz="${L1} 0 0" rpy="0 0 0"/>   <!-- ③ -->
+    <axis xyz="0 -1 0"/>
+    <limit lower="-2.5" upper="2.5" effort="10" velocity="1"/>
+  </joint>
+
+  <link name="tip"/>
+
+  <joint name="tip_fixed" type="fixed">
+    <parent link="link2"/>
+    <child link="tip"/>
+    <origin xyz="${L2} 0 0" rpy="0 0 0"/>   <!-- ③ -->
+  </joint>
+
+</robot>
