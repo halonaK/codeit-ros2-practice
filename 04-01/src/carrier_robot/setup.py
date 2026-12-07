@@ -26,6 +26,7 @@ setup(
             'pose_reader = carrier_robot.pose_reader:main',
             'ready_check = carrier_robot.ready_check:main',
             'carrier = carrier_robot.carrier:main',
+            'spawn_client = carrier_robot.spawn_client:main',
         ],
     },
 )

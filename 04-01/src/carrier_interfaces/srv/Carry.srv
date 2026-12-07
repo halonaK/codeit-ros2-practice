@@ -1,0 +1,5 @@
+int32 trips            # 하역할 횟수
+float32 speed_scale    # 속도 배율 (1.0 = 기본 속도)
+---
+bool accepted          # 요청을 받아들였는지
+string message
