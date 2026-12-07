@@ -31,6 +31,7 @@ setup(
             'ready_check = carrier_robot.ready_check:main',
             'carrier = carrier_robot.carrier:main',
             'spawn_client = carrier_robot.spawn_client:main',
+            'carrier_nav = carrier_robot.carrier_nav:main',
         ],
     },
 )
