@@ -6,8 +6,6 @@ from turtlesim.srv import SetPen
 from carrier_interfaces.msg import CarrierStatus
 from carrier_interfaces.srv import Carry
 
-LOAD_X = 2.0       # 적재 지점 A (1-4에서 정한 값으로)
-UNLOAD_X = 9.0     # 하역 지점 B (1-4에서 정한 값으로)
 TOLERANCE = 0.1
 SPEED = 1.0        # 기본 속도
 
@@ -15,6 +13,8 @@ SPEED = 1.0        # 기본 속도
 class Carrier(Node):
     def __init__(self):
         super().__init__('carrier')
+        self.declare_parameter('load_x', 2.0)      # ①
+        self.declare_parameter('unload_x', 9.0)    # ①
         self.pose = None
         self.target = 'load'
         self.trips = 0
@@ -49,7 +49,9 @@ class Carrier(Node):
             return
         cmd = Twist()
         if self.running:
-            goal_x = LOAD_X if self.target == 'load' else UNLOAD_X
+            load_x = self.get_parameter('load_x').value
+            unload_x = self.get_parameter('unload_x').value    # ②
+            goal_x = load_x if self.target == 'load' else unload_x
             error = goal_x - self.pose.x
             if abs(error) < TOLERANCE:
                 self.arrive()
@@ -89,6 +91,7 @@ class Carrier(Node):
         else:
             msg.mode = 'TO_UNLOAD'
         msg.trips = self.trips
+        msg.x = self.pose.x    # ③
         self.status_pub.publish(msg)
 
 

@@ -1,0 +1,6 @@
+/turtle1/carrier:
+  ros__parameters:
+    load_x: 2.0
+    start_type_description_service: true
+    unload_x: 7.0
+    use_sim_time: false

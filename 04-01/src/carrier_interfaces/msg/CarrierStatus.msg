@@ -1,2 +1,3 @@
-string mode     # TO_LOAD / TO_UNLOAD / STOP
-int32 trips     # 하역한 횟수
+string mode
+int32 trips
+float32 x    # ② 현재 x 위치

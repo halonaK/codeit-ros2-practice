@@ -6,6 +6,8 @@ from turtlesim.srv import Spawn
 class SpawnClient(Node):
     def __init__(self):
         super().__init__('spawn_client')
+        self.declare_parameter('y', 8.0)
+        self.declare_parameter('name', 'turtle2')
         self.client = self.create_client(Spawn, '/spawn')    # ①
         while not self.client.wait_for_service(timeout_sec=1.0):
             self.get_logger().info('/spawn 서비스 기다리는 중')
@@ -22,7 +24,9 @@ class SpawnClient(Node):
 def main():
     rclpy.init()
     node = SpawnClient()
-    future = node.spawn(5.5, 8.0, 'turtle2')
+    y = node.get_parameter('y').value
+    name = node.get_parameter('name').value
+    future = node.spawn(5.5, y, name)
     rclpy.spin_until_future_complete(node, future)
     node.get_logger().info(f'생성: {future.result().name}')
     node.destroy_node()

@@ -1,0 +1,8 @@
+/turtle1/carrier:
+  ros__parameters:
+    load_x: 2.0
+    unload_x: 9.0
+/turtle2/carrier:    # ①
+  ros__parameters:
+    load_x: 3.0
+    unload_x: 7.0
