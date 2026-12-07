@@ -1,0 +1,136 @@
+<?xml version="1.0"?>
+<robot name="mini_arm" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- 실행할 때 바꿀 수 있는 값 -->
+  <xacro:arg name="controllers_file" default=""/>
+  <xacro:arg name="command_interface" default="position"/>
+
+  <!-- 치수 (m) -->
+  <xacro:property name="H" value="0.05"/>
+  <xacro:property name="L1" value="0.20"/>
+  <xacro:property name="L2" value="0.15"/>
+
+  <!-- 팔 링크: x 방향으로 뻗은 원기둥 (보이는 모양 = 충돌 모양, 관성 포함) -->
+  <xacro:macro name="arm_link" params="name length radius mass color rgba">
+    <link name="${name}">
+      <visual>
+        <origin xyz="${length/2} 0 0" rpy="0 ${pi/2} 0"/>
+        <geometry><cylinder radius="${radius}" length="${length}"/></geometry>
+        <material name="${color}"><color rgba="${rgba}"/></material>
+      </visual>
+      <collision>
+        <origin xyz="${length/2} 0 0" rpy="0 ${pi/2} 0"/>
+        <geometry><cylinder radius="${radius}" length="${length}"/></geometry>
+      </collision>
+      <inertial>
+        <origin xyz="${length/2} 0 0" rpy="0 0 0"/>
+        <mass value="${mass}"/>
+        <inertia ixx="${mass*radius*radius/2}" ixy="0" ixz="0"
+                 iyy="${mass*(3*radius*radius + length*length)/12}" iyz="0"
+                 izz="${mass*(3*radius*radius + length*length)/12}"/>
+      </inertial>
+    </link>
+  </xacro:macro>
+
+  <link name="world"/>
+
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 ${H/2}" rpy="0 0 0"/>
+      <geometry><box size="0.12 0.12 ${H}"/></geometry>
+      <material name="slate"><color rgba="0.3 0.3 0.35 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${H/2}" rpy="0 0 0"/>
+      <geometry><box size="0.12 0.12 ${H}"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 ${H/2}" rpy="0 0 0"/>
+      <mass value="1.0"/>
+      <inertia ixx="0.00141" ixy="0" ixz="0" iyy="0.00141" iyz="0" izz="0.0024"/>
+    </inertial>
+  </link>
+
+  <joint name="world_fixed" type="fixed">
+    <parent link="world"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <link name="turret">
+    <visual>
+      <geometry><cylinder radius="0.035" length="0.02"/></geometry>
+      <material name="violet"><color rgba="0.6 0.4 0.9 1"/></material>
+    </visual>
+    <collision>
+      <geometry><cylinder radius="0.035" length="0.02"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="0.000034" ixy="0" ixz="0" iyy="0.000034" iyz="0" izz="0.0000613"/>
+    </inertial>
+  </link>
+
+  <joint name="base_yaw" type="revolute">
+    <parent link="base_link"/>
+    <child link="turret"/>
+    <origin xyz="0 0 ${H}" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.14" upper="3.14" effort="10" velocity="1"/>
+  </joint>
+
+  <xacro:arm_link name="link1" length="${L1}" radius="0.02" mass="0.3" color="orange" rgba="1 0.5 0 1"/>
+
+  <joint name="shoulder" type="revolute">
+    <parent link="turret"/>
+    <child link="link1"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-1.57" upper="1.57" effort="10" velocity="1"/>
+  </joint>
+
+  <xacro:arm_link name="link2" length="${L2}" radius="0.015" mass="0.2" color="sky" rgba="0.2 0.6 1 1"/>
+
+  <joint name="elbow" type="revolute">
+    <parent link="link1"/>
+    <child link="link2"/>
+    <origin xyz="${L1} 0 0" rpy="0 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-2.5" upper="2.5" effort="10" velocity="1"/>
+  </joint>
+
+  <link name="tip"/>
+
+  <joint name="tip_fixed" type="fixed">
+    <parent link="link2"/>
+    <child link="tip"/>
+    <origin xyz="${L2} 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ros2_control: Gazebo가 관절을 움직이는 하드웨어 역할 -->
+  <xacro:macro name="control_joint" params="name">
+    <joint name="${name}">
+      <command_interface name="$(arg command_interface)"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>                          <!-- ① -->
+    </joint>
+  </xacro:macro>
+
+  <ros2_control name="GazeboSimSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    <xacro:control_joint name="base_yaw"/>
+    <xacro:control_joint name="shoulder"/>                        <!-- ② -->
+    <xacro:control_joint name="elbow"/>
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(arg controllers_file)</parameters>
+    </plugin>
+  </gazebo>
+
+</robot>
